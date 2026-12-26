@@ -36,7 +36,7 @@ Scope {
             if (event.name !== "activelayout") return;
             const args = event.parse(2);
             if (!args || args.length < 2) return;
-            if (root.mainKeyboardName && args[0] !== root.mainKeyboardName) return;
+            // The keyboard that changes layout can differ from Hyprland's startup main device.
             root.keyboardLayout = args[1];
         }
     }
@@ -53,7 +53,6 @@ Scope {
     property int pkgUpdates: 0
     property real mediaProgress: 0
     property string keyboardLayout: ""
-    property string mainKeyboardName: ""
 
     readonly property string kbDisplay: {
         const name = root.keyboardLayout;
@@ -160,8 +159,7 @@ Scope {
                 try {
                     const data = JSON.parse(text);
                     const main = (data.keyboards || []).find(kb => kb.main);
-                    if (main) {
-                        root.mainKeyboardName = main.name;
+                    if (main && !root.keyboardLayout) {
                         root.keyboardLayout = main.active_keymap || "";
                     }
                 } catch (e) { /* ignore */ }
