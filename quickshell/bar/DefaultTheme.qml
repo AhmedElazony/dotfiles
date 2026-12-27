@@ -1,8 +1,10 @@
 import QtQuick
+import "../extras"
 
 QtObject {
     readonly property color bgBase:       '#920e0e10'
-    readonly property color bgSurface:    "#161618"
+    readonly property color bgSurface: Wallpapers.surface(true)
+    readonly property color trayBackground: bgSurface
     readonly property color bgOverlay:    "#aa000000"
     readonly property color bgHover:      "#1e1e20"
     readonly property color bgSelected:   "#262628"
@@ -13,7 +15,7 @@ QtObject {
     readonly property color textSecondary: "#a0a0a4"
     readonly property color textMuted:    "#606064"
 
-    readonly property color accentPrimary: "#7c8cf0"
+    readonly property color accentPrimary: Wallpapers.accent(true)
     readonly property color accentCyan:    "#6fc9e8"
     readonly property color accentGreen:   "#8bd68a"
     readonly property color accentOrange:  "#f0a86c"

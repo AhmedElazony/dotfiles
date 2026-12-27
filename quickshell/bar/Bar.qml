@@ -2,9 +2,9 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
-import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import "../notifications" as Notif
@@ -15,6 +15,7 @@ Scope {
     property var theme: DefaultTheme {}
     property string font: "SF Pro Display"
     property bool barVisible: true
+    signal quickRequested(var screen)
 
     // MPRIS active player
     property var activePlayer: {
@@ -849,13 +850,18 @@ Scope {
                             width: netContent.width + 12
                             radius: 12
                             color: root.theme.bgSurface
-                            Accessible.role: Accessible.StaticText
+                            Accessible.role: Accessible.Button
                             Accessible.name: {
                                 if (SystemInfo.networkType === "ethernet") return "Network: Ethernet"
                                 if (SystemInfo.networkType === "wifi") return "Network: WiFi " + SystemInfo.networkInfo
                                 return "Network: Disconnected"
                             }
 
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.quickRequested(barPanel.screen)
+                            }
                             Row {
                                 id: netContent
                                 anchors.centerIn: parent
@@ -888,8 +894,14 @@ Scope {
                             width: battContent.width + 12
                             radius: 12
                             color: root.theme.bgSurface
-                            Accessible.role: Accessible.StaticText
+                            Accessible.role: Accessible.Button
                             Accessible.name: "Battery: " + SystemInfo.batteryLevel
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.quickRequested(barPanel.screen)
+                            }
 
                             Row {
                                 id: battContent
@@ -920,7 +932,7 @@ Scope {
                         implicitHeight: 24
                         implicitWidth: trayIcons.implicitWidth + 4
                         radius: 12
-                        color: root.theme.bgSurface
+                        color: root.theme.trayBackground
 
                         RowLayout {
                             id: trayIcons
