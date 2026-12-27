@@ -7,11 +7,11 @@ Singleton {
     id: root
 
     readonly property string timeString: {
-        Qt.formatDateTime(clock.date, "h:mm AP")
+        return Qt.formatDateTime(clock.date, "h:mm AP")
     }
 
     readonly property string dateString: {
-        Qt.formatDateTime(clock.date, "dd/MM/yyyy")
+        return Qt.formatDateTime(clock.date, "dd/MM/yyyy")
     }
 
     // ── Hijri date (from API) ───────────────────────────────
