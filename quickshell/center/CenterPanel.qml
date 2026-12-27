@@ -16,17 +16,18 @@ Scope {
     id: root
 
     required property var barSource
-    signal settingsRequested(var screen, bool gallery)
+    signal settingsRequested(var screen, string section)
 
-    function showSettings(screen, gallery = false) {
+    function showSettings(screen, section = "main") {
         Notif.NotificationService.activeScreen = screen
-        root.settingsRequested(screen, gallery)
+        root.settingsRequested(screen, section)
     }
 
     IpcHandler {
         target: "quick"
         function toggle(): void { root.showSettings(Quickshell.screens[0]) }
-        function wallpapers(): void { root.showSettings(Quickshell.screens[0], true) }
+        function wallpapers(): void { root.showSettings(Quickshell.screens[0], "gallery") }
+        function networks(): void { root.showSettings(Quickshell.screens[0], "networks") }
         function center(): void {
             Notif.NotificationService.activeScreen = Quickshell.screens[0]
             Notif.NotificationService.toggleCenter()
@@ -206,19 +207,19 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             onPageChanged: {
                 pending = -1
-                settings.gallery = false
+                settings.section = "main"
             }
             Connections {
                 target: root
-                function onSettingsRequested(screen, gallery) {
+                function onSettingsRequested(screen, section) {
                     if (centerWin.modelData !== screen) return
-                    if (centerWin.visible && centerWin.page === settings.StackLayout.index && settings.gallery === gallery) {
+                    if (centerWin.visible && centerWin.page === settings.StackLayout.index && settings.section === section) {
                         Notif.NotificationService.centerVisible = false
                         return
                     }
                     Notif.NotificationService.centerVisible = true
                     centerWin.page = settings.StackLayout.index
-                    settings.gallery = gallery
+                    settings.section = section
                 }
             }
             onVisibleChanged: {
