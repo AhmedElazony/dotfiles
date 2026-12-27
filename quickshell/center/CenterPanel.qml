@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../notifications" as Notif
 import "../bar" as BarTime
+import "../MediaControls.js" as MediaControls
 
 Scope {
     id: root
@@ -136,30 +137,16 @@ Scope {
     }
 
     // ── Media helpers ───────────────────────────────────────
-    function formatTime(us) {
-        if (!us || us <= 0) return "0:00";
-        const totalSec = Math.floor(Number(us) / 1000000);
+    readonly property real mediaLength: MediaControls.duration(root.activePlayer)
+    readonly property real mediaPosition: root.activePlayer ? Math.max(0, root.activePlayer.position || 0) : 0
+    readonly property real mediaProgress: mediaLength > 0 ? Math.min(1, mediaPosition / mediaLength) : 0
+
+    function formatTime(seconds) {
+        const totalSec = Math.floor(seconds);
         const m = Math.floor(totalSec / 60);
         const s = totalSec % 60;
         return m + ":" + (s < 10 ? "0" : "") + s;
     }
-
-    function posText() {
-        if (!root.hasPlayer) return "0:00";
-        return root.formatTime(Number(root.activePlayer.position) || 0);
-    }
-
-    function lenText() {
-        if (!root.hasPlayer) return "0:00";
-        const player = root.activePlayer;
-        let l = Number(player.length) || 0;
-        if ((!l || l <= 0) && player.metadata)
-            l = Number(player.metadata["mpris:length"]) || 0;
-        return root.formatTime(l);
-    }
-
-    property double mediaProgress: 0
-    property int mediaTick: 0
 
     // ── Power ───────────────────────────────────────────────
     property bool powerExpanded: false
@@ -513,7 +500,7 @@ Scope {
                                 spacing: 8
 
                                 Text {
-                                    text: root.mediaTick ? root.posText() : "0:00"
+                                    text: root.formatTime(root.mediaPosition)
                                     color: "#aaaaaa"
                                     font.pixelSize: 10
                                     font.family: root.font
@@ -541,23 +528,14 @@ Scope {
 
                                     MouseArea {
                                         anchors.fill: parent
+                                        enabled: root.hasPlayer && root.activePlayer.canSeek && root.mediaLength > 0
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (!root.hasPlayer) return;
-                                            const player = root.activePlayer;
-                                            let l = Number(player.length) || 0;
-                                            if ((!l || l <= 0) && player.metadata)
-                                                l = Number(player.metadata["mpris:length"]) || 0;
-                                            if (l > 0) {
-                                                const ratio = mouse.x / width;
-                                                player.setPosition(ratio * l);
-                                            }
-                                        }
+                                        onClicked: mouse => root.activePlayer.position = mouse.x / width * root.mediaLength
                                     }
                                 }
 
                                 Text {
-                                    text: root.mediaTick ? root.lenText() : "0:00"
+                                    text: root.formatTime(root.mediaLength)
                                     color: "#aaaaaa"
                                     font.pixelSize: 10
                                     font.family: root.font
@@ -606,10 +584,7 @@ Scope {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (root.activePlayer)
-                                                root.activePlayer.previous();
-                                        }
+                                        onClicked: MediaControls.skip(root.activePlayer, -1)
                                     }
                                 }
 
@@ -658,10 +633,7 @@ Scope {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (root.activePlayer)
-                                                root.activePlayer.next();
-                                        }
+                                        onClicked: MediaControls.skip(root.activePlayer, 1)
                                     }
                                 }
 
@@ -1534,19 +1506,8 @@ Scope {
     // ── Position poller ─────────────────────────────────────
     Timer {
         interval: 500
-        running: root.hasPlayer
+        running: root.hasPlayer && root.activePlayer.isPlaying
         repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            if (!root.hasPlayer) return;
-            const player = root.activePlayer;
-            const p = Number(player.position) || 0;
-            let l = Number(player.length) || 0;
-            if ((!l || l <= 0) && player.metadata)
-                l = Number(player.metadata["mpris:length"]) || 0;
-            if (l > 0)
-                root.mediaProgress = Math.min(1, Math.max(0, p / l));
-            root.mediaTick++;
-        }
+        onTriggered: root.activePlayer.positionChanged()
     }
 }
