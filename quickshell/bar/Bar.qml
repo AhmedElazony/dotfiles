@@ -8,6 +8,7 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import "../notifications" as Notif
+import "../MediaControls.js" as MediaControls
 
 Scope {
     id: root
@@ -174,7 +175,7 @@ Scope {
         onTriggered: {
             if (root.activePlayer) {
                 const pos = Number(root.activePlayer.position) || 0;
-                const len = Number(root.activePlayer.length) || Number(root.activePlayer.metadata?.["mpris:length"]) || 0;
+                const len = MediaControls.duration(root.activePlayer);
                 root.mediaProgress = len > 0 ? pos / len : 0;
             } else {
                 root.mediaProgress = 0;
@@ -329,7 +330,7 @@ Scope {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.activePlayer?.previous()
+                                    onClicked: MediaControls.skip(root.activePlayer, -1)
                                 }
                             }
 
@@ -363,7 +364,7 @@ Scope {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.activePlayer?.next()
+                                    onClicked: MediaControls.skip(root.activePlayer, 1)
                                 }
                             }
 
