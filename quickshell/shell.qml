@@ -12,10 +12,17 @@ import "notifications"
 import "theme-switcher"
 import "osd"
 import "center"
+import "extras"
 
 Scope {
     ThemeSwitcher { id: ts }
-    Bar { theme: ts.barTheme }
+    Binding {
+        target: Qt.styleHints
+        property: "colorScheme"
+        value: ts.darkMode ? Qt.ColorScheme.Dark : Qt.ColorScheme.Light
+    }
+    Bar { id: bar; theme: ts.barTheme; onQuickRequested: screen => quick.toggle(screen) }
+    QuickSettings { id: quick; bar: bar; themes: ts }
     NotificationPopup { theme: ts.notifTheme }
     CenterPanel { theme: ts.centerTheme; themeSwitcher: ts }
     OSD { theme: ts.osdTheme }
