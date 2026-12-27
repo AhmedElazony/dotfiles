@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../notifications" as Notif
 import "../bar" as BarTime
+import "../extras"
 import "../MediaControls.js" as MediaControls
 
 Scope {
@@ -169,12 +170,12 @@ Scope {
 
             visible: Notif.NotificationService.centerVisible
                      && (Notif.NotificationService.activeScreen === null
-                         || screen === Notif.NotificationService.activeScreen)
+                         || modelData === Notif.NotificationService.activeScreen)
             focusable: true
             color: "transparent"
 
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Automatic
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             WlrLayershell.namespace: "quickshell-control-center"
             exclusionMode: ExclusionMode.Ignore
 
@@ -372,6 +373,15 @@ Scope {
                         Layout.fillWidth: true
                         height: 1
                         color: root.theme.bgBorder
+                    }
+
+                    PrayerCard {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 14
+                        Layout.rightMargin: 14
+                        Layout.topMargin: 8
+                        Layout.bottomMargin: 10
+                        theme: root.theme
                     }
 
                     // ════════════════════════════════════════
