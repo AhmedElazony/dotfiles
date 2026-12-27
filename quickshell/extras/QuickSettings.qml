@@ -12,19 +12,24 @@ Flickable {
     required property var themes
     required property var bar
     readonly property var theme: themes.centerTheme
-    property bool gallery: false
+    property string section: "main"
+    readonly property bool gallery: section === "gallery"
+    readonly property bool networks: section === "networks"
+    onVisibleChanged: if (!visible) section = "main"
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     readonly property var mic: Pipewire.defaultAudioSource?.audio ?? null
     readonly property var bluetooth: Bluetooth.defaultAdapter
 
     clip: true
     contentWidth: width
-    contentHeight: body.implicitHeight
+    contentHeight: networks ? height : body.implicitHeight
     interactive: contentHeight > height
     boundsBehavior: Flickable.StopAtBounds
-    onGalleryChanged: {
+    onSectionChanged: {
         contentY = 0
-        if (gallery) Wallpapers.refresh()
+        if (gallery) {
+            Wallpapers.refresh()
+        }
     }
     function launch(command) {
         Notif.NotificationService.centerVisible = false
@@ -96,8 +101,19 @@ Flickable {
         onTriggered: Quickshell.execDetached(["brightnessctl", "set", percent + "%"])
     }
 
+    NetworkPage {
+        width: root.width
+        height: root.height
+        visible: root.networks
+        theme: root.theme
+        family: root.bar.font
+        onBack: root.section = "main"
+        onAdvanced: root.launch(["nm-connection-editor"])
+    }
+
     ColumnLayout {
         id: body
+        visible: !root.networks
         width: root.width
         spacing: 14
         RowLayout {
@@ -105,7 +121,7 @@ Flickable {
             LabelText { text: root.gallery ? "Wallpapers" : "Quick Settings"; font.bold: true; font.pixelSize: 17; Layout.fillWidth: true }
             LabelText {
                 visible: root.gallery; text: "‹  Settings"; color: root.theme.accentPrimary
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.gallery = false }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.section = "main" }
             }
         }
         GridLayout {
@@ -144,10 +160,10 @@ Flickable {
         }
         GridLayout {
             visible: !root.gallery; columns: 2; rowSpacing: 8; columnSpacing: 8; Layout.fillWidth: true
-            Tile { title: "Networks"; icon: "󰈀"; onClicked: root.launch(["alacritty", "-e", "nmtui", "connect"]) }
+            Tile { title: "Networks"; icon: "󰈀"; onClicked: root.section = "networks" }
             Tile { title: "Devices"; icon: "󰂯"; onClicked: root.launch(["blueman-manager"]) }
             Tile { title: "Audio mixer"; icon: "󰕾"; onClicked: root.launch(["pavucontrol"]) }
-            Tile { title: "Wallpapers"; icon: ""; onClicked: { root.gallery = true } }
+            Tile { title: "Wallpapers"; icon: ""; onClicked: root.section = "gallery" }
         }
         RowLayout {
             visible: root.gallery; Layout.fillWidth: true
