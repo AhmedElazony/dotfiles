@@ -31,7 +31,9 @@ Scope {
             required property var modelData
             screen: modelData
 
-            visible: !NotificationService.centerVisible && NotificationService.notifications.length > 0 && !NotificationService.doNotDisturb
+            // Expired notifications stay in history but must not leave an input surface.
+            visible: !NotificationService.centerVisible && !NotificationService.doNotDisturb
+                     && NotificationService.notifications.some(n => !n.closed && !n.expired)
             focusable: false
             color: "transparent"
 
@@ -39,7 +41,8 @@ Scope {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             WlrLayershell.namespace: "quickshell-notifications"
 
-            exclusionMode: ExclusionMode.Ignore
+            // Respect the space reserved by the bar on each screen.
+            exclusionMode: ExclusionMode.Normal
 
             anchors {
                 top: true
