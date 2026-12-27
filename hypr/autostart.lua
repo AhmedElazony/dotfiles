@@ -3,6 +3,7 @@
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("qs")
+    hl.exec_cmd('bash "$HOME/.config/hypr/scripts/welcome.sh" login')
     hl.exec_cmd("nm-applet")
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("kdeconnect-indicator")

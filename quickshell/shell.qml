@@ -25,4 +25,5 @@ Scope {
     NotificationPopup { theme: ts.notifTheme }
     CenterPanel { id: centerPanel; barSource: bar; theme: ts.centerTheme; themeSwitcher: ts }
     OSD { theme: ts.osdTheme }
+    Welcome {}
 }
