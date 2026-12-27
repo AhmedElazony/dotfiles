@@ -8,6 +8,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import "../notifications" as Notif
+import "../extras" as Extras
 import "../MediaControls.js" as MediaControls
 
 Scope {
@@ -509,6 +510,22 @@ Scope {
                             font.pixelSize: 11
                             font.family: root.font
                             visible: Time.hijriLoaded
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "●"
+                            color: root.theme.textMuted
+                            font.pixelSize: 6
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Extras.Prayers.next.name + " "
+                                  + Qt.formatTime(new Date(Extras.Prayers.next.at), "h:mm AP")
+                            color: root.theme.accentPrimary
+                            font.pixelSize: 11
+                            font.family: root.font
                         }
                     }
 
