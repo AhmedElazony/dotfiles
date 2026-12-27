@@ -25,6 +25,10 @@ Flickable {
     contentHeight: networks ? height : body.implicitHeight
     interactive: contentHeight > height
     boundsBehavior: Flickable.StopAtBounds
+    Binding {
+        target: Spotlight; property: "watching"; value: true
+        when: root.visible && !root.networks
+    }
     onSectionChanged: {
         contentY = 0
         if (gallery) {
@@ -165,6 +169,83 @@ Flickable {
             Tile { title: "Audio mixer"; icon: "󰕾"; onClicked: root.launch(["pavucontrol"]) }
             Tile { title: "Wallpapers"; icon: ""; onClicked: root.section = "gallery" }
         }
+        Rectangle {
+            id: spotlightCard
+            Layout.fillWidth: true
+            implicitHeight: root.gallery ? 115 : 72
+            color: root.theme.bgSurface; radius: 13
+            RowLayout {
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 11; anchors.rightMargin: 10
+                height: 72; spacing: 9
+                Rectangle {
+                    Layout.preferredWidth: 65; Layout.preferredHeight: 46
+                    radius: 8; color: root.theme.bgSelected; clip: true
+                    Image {
+                        anchors.fill: parent; asynchronous: true; sourceSize.width: 160
+                        fillMode: Image.PreserveAspectCrop
+                        source: Wallpapers.current ? "file://" + Wallpapers.current : ""
+                    }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 4
+                    LabelText { text: "Wallpaper Spotlight"; font.bold: true; font.pixelSize: 14; Layout.fillWidth: true }
+                    LabelText {
+                        text: Spotlight.summary; Layout.fillWidth: true; font.pixelSize: 11
+                        color: Spotlight.error ? root.theme.accentRed : root.theme.textSecondary
+                    }
+                }
+                Repeater {
+                    model: root.gallery ? 2 : 3
+                    delegate: Rectangle {
+                        required property int index
+                        readonly property string hint: index === 0 ? (Spotlight.active ? "Pause rotation" : "Resume rotation") : index === 1 ? "Next wallpaper" : "Rotation interval and gallery"
+                        implicitWidth: 36; implicitHeight: 36; radius: 12
+                        enabled: index === 2 || (!!Spotlight.state && !Spotlight.busy)
+                        opacity: enabled ? 1 : 0.5
+                        color: Qt.alpha(root.theme.accentPrimary, buttonHit.containsMouse ? 0.28 : 0.12)
+                        Accessible.name: hint; Accessible.role: Accessible.Button
+                        LabelText {
+                            anchors.centerIn: parent; color: root.theme.accentPrimary; font.pixelSize: 17
+                            text: index === 0 ? (Spotlight.active ? "󰏤" : "󰐊") : index === 1 ? "󰒭" : "󰒓"
+                        }
+                        MouseArea {
+                            id: buttonHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            ToolTip.visible: containsMouse; ToolTip.text: parent.hint; ToolTip.delay: 400
+                            onClicked: {
+                                if (index === 2) root.section = "gallery"
+                                else Spotlight.request(index === 1 ? "next" : Spotlight.active ? "pause" : "resume")
+                            }
+                        }
+                    }
+                }
+            }
+            RowLayout {
+                visible: root.gallery
+                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                anchors.margins: 10; spacing: 6
+                LabelText { text: "Rotate every"; font.pixelSize: 12; color: root.theme.textSecondary }
+                Repeater {
+                    model: [15, 30, 60, 75, 120, 240]
+                    delegate: Rectangle {
+                        required property int modelData
+                        readonly property bool selected: Spotlight.state?.minutes === modelData
+                        Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 31; radius: 9
+                        color: selected ? Qt.alpha(root.theme.accentPrimary, 0.23) : intervalHit.containsMouse ? root.theme.bgHover : root.theme.bgSelected
+                        LabelText {
+                            anchors.centerIn: parent; font.pixelSize: 12; font.bold: parent.selected
+                            text: modelData % 60 ? modelData + "m" : modelData / 60 + "h"
+                            color: parent.selected ? root.theme.accentPrimary : root.theme.textPrimary
+                        }
+                        MouseArea {
+                            id: intervalHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            enabled: !parent.selected && !Spotlight.busy && !!Spotlight.state
+                            onClicked: Spotlight.request(modelData)
+                        }
+                    }
+                }
+            }
+        }
         RowLayout {
             visible: root.gallery; Layout.fillWidth: true
             Tile { title: "Dynamic colors"; icon: "󰏘"; active: Preferences.dynamicColors; onClicked: Preferences.dynamicColors = !active }
@@ -172,11 +253,11 @@ Flickable {
         }
         LabelText {
             visible: root.gallery; Layout.fillWidth: true; wrapMode: Text.Wrap; color: root.theme.textSecondary
-            text: Wallpapers.error || (Wallpapers.busy ? "Loading…" : Wallpapers.images.length + " images · Applies to both displays · Spotlight rotation stays on")
+            text: Wallpapers.error || (Wallpapers.busy ? "Loading…" : Wallpapers.images.length + " images · Applies to both displays")
         }
         GridView {
             id: grid
-            visible: root.gallery; Layout.fillWidth: true; Layout.preferredHeight: Math.max(100, root.height - 130)
+            visible: root.gallery; Layout.fillWidth: true; Layout.preferredHeight: Math.max(100, root.height - 260)
             clip: true; cellWidth: width / 3; cellHeight: cellWidth * 0.61
             model: root.visible && root.gallery ? Wallpapers.images : []
             boundsBehavior: Flickable.StopAtBounds
