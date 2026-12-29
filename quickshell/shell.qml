@@ -21,7 +21,7 @@ Scope {
         property: "colorScheme"
         value: ts.darkMode ? Qt.ColorScheme.Dark : Qt.ColorScheme.Light
     }
-    Bar { id: bar; theme: ts.barTheme; onQuickRequested: screen => centerPanel.showSettings(screen) }
+    Bar { id: bar; theme: ts.barTheme; onQuickRequested: screen => centerPanel.showSettings(screen); onMediaRequested: screen => centerPanel.showMedia(screen) }
     NotificationPopup { theme: ts.notifTheme }
     CenterPanel { id: centerPanel; barSource: bar; theme: ts.centerTheme; themeSwitcher: ts }
     OSD { theme: ts.osdTheme }
