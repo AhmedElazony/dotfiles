@@ -17,10 +17,15 @@ Scope {
 
     required property var barSource
     signal settingsRequested(var screen, string section)
+    signal mediaRequested(var screen)
 
     function showSettings(screen, section = "main") {
         Notif.NotificationService.activeScreen = screen
         root.settingsRequested(screen, section)
+    }
+    function showMedia(screen) {
+        Notif.NotificationService.activeScreen = screen
+        root.mediaRequested(screen)
     }
 
     IpcHandler {
@@ -220,6 +225,17 @@ Scope {
                     Notif.NotificationService.centerVisible = true
                     centerWin.page = settings.StackLayout.index
                     settings.section = section
+                }
+                function onMediaRequested(screen) {
+                    if (centerWin.modelData !== screen) return
+                    if (centerWin.visible && centerWin.page === 2) {
+                        Notif.NotificationService.centerVisible = false
+                        return
+                    }
+                    Notif.NotificationService.activeScreen = screen
+                    Notif.NotificationService.centerVisible = true
+                    centerWin.page = 2
+                    settings.section = "main"
                 }
             }
             onVisibleChanged: {

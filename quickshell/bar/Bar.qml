@@ -17,6 +17,7 @@ Scope {
     property string font: "SF Pro Display"
     property bool barVisible: true
     signal quickRequested(var screen)
+    signal mediaRequested(var screen)
 
     // MPRIS active player
     property var activePlayer: {
@@ -383,6 +384,12 @@ Scope {
                                 font.family: root.font
                                 elide: Text.ElideRight
                                 width: Math.min(implicitWidth, 160)
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.mediaRequested(barPanel.screen)
+                                }
                             }
 
                             Row {
