@@ -978,16 +978,11 @@ Scope {
 
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
-                                    property point clickPoint: Qt.point(0, 0)
-
                                     onClicked: (mouse) => {
                                         if (mouse.button === Qt.LeftButton) {
                                             modelData.activate()
                                         } else if (mouse.button === Qt.RightButton) {
-                                            if (modelData.hasMenu) {
-                                                clickPoint = Qt.point(mouse.x, mouse.y)
-                                                menuAnchor.open()
-                                            }
+                                            if (modelData.hasMenu) trayMenu.show(mouse.x)
                                         } else if (mouse.button === Qt.MiddleButton) {
                                             modelData.secondaryActivate()
                                         }
@@ -999,19 +994,10 @@ Scope {
                                         implicitSize: 16
                                     }
 
-                                    QsMenuAnchor {
-                                        id: menuAnchor
-                                        menu: trayDelegate.modelData.menu
-
-                                        anchor.window: trayDelegate.QsWindow.window
-                                        anchor.adjustment: PopupAdjustment.Flip
-                                        anchor.onAnchoring: {
-                                            const window = trayDelegate.QsWindow.window;
-                                            const widgetRect = window.contentItem.mapFromItem(
-                                            trayDelegate, trayDelegate.clickPoint.x, trayDelegate.clickPoint.y,
-                                            1, 1);
-                                            menuAnchor.anchor.rect = widgetRect;
-                                        }
+                                    TrayMenu {
+                                        id: trayMenu
+                                        handle: trayDelegate.modelData.menu
+                                        theme: root.theme
                                     }
                                 }
                             }
